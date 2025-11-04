@@ -89,6 +89,12 @@
                         <span class="nav-text">Portfolio</span>
                     </a>
                 </li>
+                 <li class="nav-item" data-view="analytics-view">
+                    <a href="#">
+                        <svg viewBox="0 0 24 24" fill="currentColor" class="nav-icon"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"></path></svg>
+                        <span class="nav-text">Analytics</span>
+                    </a>
+                </li>
                  <li class="nav-item" data-view="thesis-view">
                     <a href="#">
                         <svg viewBox="0 0 24 24" fill="currentColor" class="nav-icon"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"></path></svg>
@@ -130,6 +136,7 @@
         </nav>
 
         <main class="main-content">
+             <div id="chart-tooltip"></div>
             <!-- Dashboard View -->
             <section id="dashboard-view" class="view">
                 <div class="view-header">
@@ -141,7 +148,19 @@
                         <div class="card-title">Historical Equity</div>
                         <div id="equity-chart"></div>
                     </div>
-                    <div class="card grid-col-span-2" id="system-status-container">
+                    <div class="card grid-col-span-2" id="proposals-container">
+                        <div class="card-title">Proposals from AI Agents</div>
+                        <div id="dashboard-proposals">
+                            <p class="placeholder">No active proposals. Enable autonomous mode to find opportunities.</p>
+                        </div>
+                    </div>
+                     <div class="card grid-col-span-2" id="order-execution-status-container">
+                        <div class="card-title">Order Execution Status (Hermes Nexus)</div>
+                        <div id="order-execution-status-content">
+                             <p class="placeholder">No orders currently executing.</p>
+                        </div>
+                    </div>
+                     <div class="card grid-col-span-2" id="system-status-container">
                         <div class="card-title">System Status</div>
                         <div id="system-status-content">
                              <!-- Populated by JS -->
@@ -151,12 +170,6 @@
                         <div class="card-title">Strategic Command</div>
                         <div id="strategic-command-content">
                              <!-- Populated by JS -->
-                        </div>
-                    </div>
-                     <div class="card grid-col-span-2" id="order-execution-status-container">
-                        <div class="card-title">Order Execution Status (Hermes Nexus)</div>
-                        <div id="order-execution-status-content">
-                             <p class="placeholder">No orders currently executing.</p>
                         </div>
                     </div>
                     <div class="card grid-col-span-2" id="market-screener-container">
@@ -203,15 +216,9 @@
                         </div>
                     </div>
                     <div class="card grid-col-span-2" id="portfolio-allocation-container">
-                        <div class="card-title">Portfolio Allocation</div>
+                        <div class="card-title">Strategic Capital Allocation</div>
                         <div id="portfolio-allocation-chart">
                             <p class="placeholder">No assets to display.</p>
-                        </div>
-                    </div>
-                    <div class="card grid-col-span-2" id="proposals-container">
-                        <div class="card-title">Proposals from AI Agents</div>
-                        <div id="dashboard-proposals">
-                            <p class="placeholder">No active proposals. Enable autonomous mode to find opportunities.</p>
                         </div>
                     </div>
                 </div>
@@ -310,6 +317,12 @@
                             <div id="onyx-sources-content"></div>
                         </div>
                     </div>
+                    <div class="card grid-col-span-4 onyx-card" id="onyx-proposals-container">
+                        <div class="card-title">Proposed Hedges</div>
+                        <div id="onyx-proposed-hedges">
+                             <p class="placeholder">No new hedges proposed.</p>
+                        </div>
+                    </div>
                     <div class="card grid-col-span-2 onyx-card">
                         <div class="card-title">U.S. Treasury Yield Curve (fiscaldata.treasury.gov)</div>
                         <div id="onyx-yield-curve-content">
@@ -318,7 +331,9 @@
                     </div>
                     <div class="card grid-col-span-2 onyx-card">
                         <div class="card-title">Active Hedges</div>
-                        <div id="onyx-active-hedges"></div>
+                        <div id="onyx-active-hedges">
+                             <p class="placeholder">No active hedges deployed.</p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -331,6 +346,34 @@
                 </div>
                 <div id="portfolio-content">
                      <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Analytics View -->
+            <section id="analytics-view" class="view hidden">
+                <div class="view-header">
+                    <h2>Performance Analytics</h2>
+                    <p>Measure portfolio performance and risk-adjusted returns.</p>
+                </div>
+                <div class="analytics-grid">
+                    <div class="card grid-col-span-4">
+                        <div class="card-title">Portfolio vs. Benchmark (SPY)</div>
+                        <div id="analytics-benchmark-chart" class="chart-container">
+                             <p class="placeholder">Generating performance chart...</p>
+                        </div>
+                    </div>
+                    <div class="card grid-col-span-2">
+                        <div class="card-title">Key Performance Indicators</div>
+                        <div id="analytics-kpi-content" class="metrics-grid">
+                           <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    <div class="card grid-col-span-2">
+                        <div class="card-title">Kaito Trade Statistics</div>
+                         <div id="analytics-kaito-stats-content" class="metrics-grid">
+                           <!-- Populated by JS -->
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -471,7 +514,7 @@
                     </div>
                      <div class="card">
                         <h3 class="card-title">About</h3>
-                        <p class="text-secondary">A.O.K. AI System v11.0.0 "Plato"</p>
+                        <p class="text-secondary">A.O.K. AI System v12.0.0 "Socrates"</p>
                         <p class="text-secondary">Aurelius (Investor) | Onyx (Hedger) | Kaito (Trader) | Cyrus (Screener) | Hermes (Executor)</p>
                         <p class="text-secondary">Powered by Google Gemini with live web search, simulated execution, and interactive reasoning.</p>
                     </div>

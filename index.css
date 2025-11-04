@@ -130,8 +130,9 @@ body {
     padding: 1rem;
     display: flex;
     flex-direction: column;
-    transition: background-color 0.3s ease;
+    transition: width 0.3s ease, background-color 0.3s ease;
     z-index: 100;
+    flex-shrink: 0;
 }
 
 .sidebar-header {
@@ -190,6 +191,7 @@ body {
     color: var(--text-secondary);
     font-weight: 500;
     transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s;
+    white-space: nowrap;
 }
 
 .nav-item.active a {
@@ -226,6 +228,7 @@ body.risk-level-high .nav-item.active a { background-color: rgba(255, 82, 82, 0.
     width: 24px;
     height: 24px;
     margin-right: 1rem;
+    flex-shrink: 0;
 }
 
 .sidebar-footer {
@@ -315,6 +318,7 @@ body.risk-level-high .nav-item.active a { background-color: rgba(255, 82, 82, 0.
     padding: 2rem;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    position: relative;
 }
 
 .view {
@@ -366,6 +370,19 @@ body.risk-level-high .nav-item.active a { background-color: rgba(255, 82, 82, 0.
     border-radius: 8px;
     width: 100%;
 }
+.placeholder.actionable {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+}
+.placeholder.actionable p {
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+
 .placeholder-text {
     color: var(--text-secondary);
     font-size: 0.9rem;
@@ -382,14 +399,32 @@ body.risk-level-high .nav-item.active a { background-color: rgba(255, 82, 82, 0.
 .grid-col-span-3 { grid-column: span 3; }
 .grid-col-span-4 { grid-column: span 4; }
 
+#proposals-container {
+    grid-column: span 4;
+}
+
 /* Dashboard Charts */
 #equity-chart-container {
     height: 350px;
+    position: relative; /* For tooltip positioning */
 }
 #equity-chart {
     width: 100%;
     height: calc(100% - 45px); /* Account for card title padding */
 }
+#chart-tooltip {
+    position: absolute;
+    display: none;
+    padding: 8px;
+    font-size: 12px;
+    background-color: var(--background-primary);
+    border: 1px solid var(--border-color);
+    z-index: 1000;
+    pointer-events: none;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
 #portfolio-allocation-chart {
     display: flex;
     justify-content: center;
@@ -1095,7 +1130,7 @@ button.button-primary:disabled { background-color: var(--text-secondary); cursor
 
 /* --- Trade Log View & Card --- */
 .log-card { background-color: var(--background-secondary); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-primary); border-radius: 8px; padding: 1.5rem; transition: border-left-color 0.3s ease;}
-.log-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem; }
+.log-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
 .log-action { font-size: 1.2rem; font-weight: 700; text-transform: uppercase; }
 .log-action.open { color: var(--accent-green); }
 .log-action.close { color: var(--accent-red); }
@@ -1296,9 +1331,20 @@ input:checked + .slider:before { transform: translateX(22px); background-color: 
 .dossier-log-timestamp { font-size: 0.8rem; color: var(--text-secondary); }
 .dossier-log-findings { font-size: 0.9rem; color: var(--text-secondary); font-style: italic; }
 
+
+/* --- Responsive Design --- */
 @media (max-width: 1200px) {
     .dossier-grid, .thesis-grid, .strategy-runner-grid, .kaito-grid {
         grid-template-columns: 1fr;
+    }
+    .kaito-chart-panel {
+        position: static;
+    }
+}
+
+@media (max-width: 1024px) {
+    .dashboard-grid, .onyx-grid {
+        grid-template-columns: 1fr 1fr;
     }
 }
 
@@ -1306,34 +1352,53 @@ input:checked + .slider:before { transform: translateX(22px); background-color: 
     .sidebar {
         width: 60px;
         padding: 1rem 0.5rem;
+        overflow: hidden;
     }
     .sidebar:hover {
         width: 240px;
     }
-    .sidebar:hover .nav-text {
+    .sidebar:hover .nav-text,
+    .sidebar:hover .logo-subtext {
         opacity: 1;
         visibility: visible;
     }
-    .sidebar:hover .logo-subtext {
-        display: block;
-    }
+    
     .logo-text { font-size: 1.5rem; }
-    .logo-subtext { display: none; }
+    .logo-subtext { 
+        display: block;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease;
+    }
     .nav-text {
         opacity: 0;
         visibility: hidden;
         transition: opacity 0.2s ease;
-        position: absolute;
-        left: 60px;
-        background-color: var(--background-secondary);
-        padding: 0.75rem 1rem;
-        border-radius: 0 6px 6px 0;
-        border: 1px solid var(--border-color);
-        width: 180px;
     }
     .nav-item a { justify-content: center; }
     .nav-icon { margin-right: 0; }
-    .main-content { padding: 1.5rem; }
-    .dashboard-grid { grid-template-columns: 1fr; }
-    .grid-col-span-1, .grid-col-span-2, .grid-col-span-3, .grid-col-span-4 { grid-column: span 1; }
+    
+    .main-content { padding: 1rem; }
+    
+    .dashboard-grid, 
+    .onyx-grid, 
+    .settings-grid,
+    .kaito-grid,
+    .strategy-runner-grid,
+    .thesis-grid,
+    .dossier-grid {
+        grid-template-columns: 1fr;
+    }
+    .grid-col-span-1, .grid-col-span-2, .grid-col-span-3, .grid-col-span-4 {
+        grid-column: span 1;
+    }
+    
+    .view-header h2 { font-size: 1.5rem; }
+    .view-header p { font-size: 0.9rem; }
+
+    .proposal-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
 }

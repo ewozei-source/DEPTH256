@@ -44,27 +44,20 @@ self.addEventListener('activate', (event) => {
 
 // Intercept fetch requests.
 self.addEventListener('fetch', (event) => {
-  // We only handle GET requests.
-  if (event.request.method !== 'GET') {
-    return;
-  }
-
   const requestUrl = new URL(event.request.url);
 
-  // For cross-origin requests (like the API call), go to the network directly.
-  // This is the most robust way to handle external API calls from a service worker.
+  // If the request is for a different origin (e.g., the Treasury API),
+  // do not handle it with the service worker. Let the browser handle it directly.
+  // This is the standard way to avoid CORS and other issues with cross-origin requests.
   if (requestUrl.origin !== self.location.origin) {
-    event.respondWith(fetch(event.request));
     return;
   }
-
-  // For same-origin requests (our app shell), use a "Cache, falling back to Network" strategy.
+  
+  // For same-origin requests (our app shell), use the cache-first strategy.
   event.respondWith(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.match(event.request).then((response) => {
-        // Return the cached response if found, otherwise fetch from the network.
-        return response || fetch(event.request);
-      });
+    caches.match(event.request).then((response) => {
+      // Return the cached response if it exists, otherwise fetch from the network.
+      return response || fetch(event.request);
     })
   );
 });
